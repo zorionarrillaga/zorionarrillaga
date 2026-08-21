@@ -12,64 +12,86 @@ Every one runs offline, with no API key, and says what it doesn't prove.
 
 ---
 
+### Evaluating an agent without leaking the answer to it
+
+**[blind-agent-eval](https://github.com/zorionarrillaga/blind-agent-eval)**
+An evaluation harness that cannot leak the answer to the model it's evaluating. It replays a
+historical day to an LLM agent one bar at a time and scores every decision against what happened
+next. The agent never sees a future bar — not because it's asked not to look, but because the future
+bars are never handed to the function that builds what it reads. The side channel is the harder
+half: a decider is an agent with a shell, so the auditor greps the decider's own transcript for
+forbidden reads inside the decision window and fails closed. `run_demo.sh --leak` plants a cheater
+and shows it caught, named and timestamped.
+`42 + 24 + 10 + 6 assertions · stdlib only · synthetic corpus, no market data`
+
+**[holdout-your-metrics](https://github.com/zorionarrillaga/holdout-your-metrics)**
+Anything that optimizes against your evaluation suite will eventually learn the suite instead of the
+thing the suite stands for, and when it does, every number you're looking at goes up. So split the
+checks into trained and holdout, show the optimizer only the trained half, and measure both. The
+draw is hash-chained before the first cycle runs. The demo makes the point in six lines: two runs
+both reach a perfect trained score, and only one is killed.
+`53 tests · 0.19s · no dependencies`
+
+**[agent-loop-fenced](https://github.com/zorionarrillaga/agent-loop-fenced)**
+An autonomous research loop, and the fence that keeps its objective from being gamed by the agent
+optimising against it. Hand an optimiser a number and ask it to raise the number, and every split
+that number is computed on becomes training data. Ships both arrangements so the fence is
+demonstrable rather than asserted: the unfenced run reports 102.39 and is earned on six trades,
+surviving audit on two.
+`82 tests · a corrected statistic, with its broken predecessor pinned by a regression test`
+
 ### Measurement that can contradict its author
 
 **[prereg-harness](https://github.com/zorionarrillaga/prereg-harness)**
-A falsification harness built on the premise that the measuring apparatus is the thing most likely
-to be wrong. Every specification is frozen by SHA-256 in an append-only, hash-chained registry
-*before* anything runs. A null verdict is refused at the write unless it carries the smallest effect
-it could have detected, because *"no edge found"* has to mean *"no edge above X found"*. Its
-not-blind gate points the scorer at synthetic tapes with a known answer, and declines to certify
-what twelve days can't support.
-`68-check mutation suite · 34 further tests · chain verifies from genesis · no data required`
+Specifications frozen by SHA-256 in an append-only, hash-chained registry *before* anything runs. A
+null verdict is refused at the write unless it carries the smallest effect it could have detected,
+because *"no edge found"* has to mean *"no edge above X found"*.
+`68-check mutation suite · 34 further tests · chain verifies from genesis`
 
 **[when-the-metric-lies](https://github.com/zorionarrillaga/when-the-metric-lies)**
-A four-day futures backtest reported **+$12,071** on trades that had actually lost **−$8,035**. It
-wasn't a look-ahead bug or an optimistic fill model: dropped UDP packets left cancelled orders
-resting in the reconstructed book, and every standard defence in front of it passed. The writeup
-derives why the error could only ever point one way, and ships the three guards built afterwards.
+A four-day futures backtest reported **+$12,071** on trades that had actually lost **−$8,035**.
+Dropped UDP packets left cancelled orders resting in the reconstructed book, and every standard
+defence in front of it passed. The writeup derives why the error could only ever point one way, and
+ships the three guards built afterwards.
 `51 tests · 0.09s · stdlib only`
 
 ### Agents that check themselves
 
-**[llm-pipeline-checked](https://github.com/zorionarrillaga/llm-pipeline-checked)**
-A nine-pass pipeline turning a lecture video into a knowledge graph, arranged so **no model output
-reaches the next model until code has checked it.** The LLM passes are bracketed by deterministic
-ones. A claim the extractor invented gets re-derived from the artifacts on disk, and becomes a
-`fail` row instead of a graph node.
-`13 tests · 2.7s · no network, no API key, mock backend`
-
 **[agent-guardrails](https://github.com/zorionarrillaga/agent-guardrails)**
 An agent that can take an irreversible action needs a gate that isn't the agent's own judgement. A
 send guard that denies across four tool surfaces at once while leaving drafting alone. A test scoper
-that picks suites from the git diff rather than from whatever felt relevant. A publish gate that
-scans git history, because a scrubbed working tree over a dirty history still serves the original
-bytes to anyone who clones.
+that picks suites from the git diff rather than from whatever felt relevant. A write guard that
+makes a named set of files unwritable to the process — and covers `subprocess`, because an agent
+that shells out walks straight past a guard that only knows Python's `open()`.
+
+**[llm-pipeline-checked](https://github.com/zorionarrillaga/llm-pipeline-checked)**
+A nine-pass pipeline turning a lecture video into a knowledge graph, arranged so **no model output
+reaches the next model until code has checked it.** A claim the extractor invented gets re-derived
+from the artifacts on disk, and becomes a `fail` row instead of a graph node.
+`13 tests · 2.7s · mock backend, no API key`
 
 **[said-so](https://github.com/zorionarrillaga/said-so)**
 A check that refuses to believe an agent's sentence. It shipped the afternoon an agent wrote *"next
 wake 14:45"* and never called the scheduler.
 
-### Retrieval and tools
+### Retrieval, tools, instrumentation
 
 **[nris](https://github.com/zorionarrillaga/nris)**
 A retrieval system over a research-paper corpus, built by reading the retrieval literature and
 implementing it: RAPTOR, STORM, PaperQA2's reranking pass, HyDE. Cost governance sits in the call
 path rather than in a policy document, so every paid call prices itself first, caches, and stops to
 ask above a threshold.
-`171 tests · 11s · sockets disabled in the harness, so no test can reach the network`
+`171 tests · sockets disabled in the harness, so no test can reach the network`
 
 **[oas-execute-mcp](https://github.com/zorionarrillaga/oas-execute-mcp)**
 A safety layer between a language model and a broker order. Seven tools over a swappable backend,
 with the failure modes tested rather than assumed.
 
-### Instrumenting the harness itself
-
 **[harness-scheduler-probe](https://github.com/zorionarrillaga/harness-scheduler-probe)**
 Mines an agent runtime's own session transcripts to compare every scheduling request against what
-actually arrived. It found that the runtime silently rewrites any request under 60 seconds, and
-quantizes delivery to the next whole minute. Together those inflate every request by up to a minute,
-which makes the largest legal request the worst one to make. Then it corrects for it.
+actually arrived. It found the runtime silently rewrites any request under 60 seconds and quantizes
+delivery to the next whole minute — which makes the largest legal request the worst one to make.
+Then it corrects for it.
 `20 tests · runs on a clean machine with no prior state`
 
 ---
