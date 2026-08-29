@@ -98,10 +98,10 @@ Then it corrects for it.
 
 ### What is not here
 
-These are components of a larger system that runs against a live broker account. The execution loop,
-the broker adapter, the account state and the risk fuses aren't published and won't be, because
-they're inseparable from live credentials and a funded account. What's here is the part that stands
-on its own. **Read access to more can be arranged for a serious conversation.**
+These are components of a larger system that runs against a broker API. The execution loop, the
+broker adapter, the account state and the risk fuses aren't published and won't be, because they're
+inseparable from the credentials they run under. What's here is the part that stands on its own.
+**Read access to more can be arranged for a serious conversation.**
 
 Also on this profile:
 **[nouns-rot-verbs-hold](https://zorionarrillaga.github.io/nouns-rot-verbs-hold/)**, a field report
