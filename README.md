@@ -49,10 +49,11 @@ because *"no edge found"* has to mean *"no edge above X found"*.
 `68-check mutation suite · 34 further tests · chain verifies from genesis`
 
 **[when-the-metric-lies](https://github.com/zorionarrillaga/when-the-metric-lies)**
-A four-day futures backtest reported **+$12,071** on trades that had actually lost **−$8,035**.
-Dropped UDP packets left cancelled orders resting in the reconstructed book, and every standard
-defence in front of it passed. The writeup derives why the error could only ever point one way, and
-ships the three guards built afterwards.
+A four-day futures backtest reported a profit on trades that had in fact lost money. Dropped UDP
+packets left cancelled orders resting in the reconstructed book, so the engine kept filling against
+liquidity that was no longer there, and every standard defence in front of it passed. The writeup
+derives why an error of that shape can only ever flatter the result, and ships the three guards
+built afterwards.
 `51 tests · 0.09s · stdlib only`
 
 ### Agents that check themselves
