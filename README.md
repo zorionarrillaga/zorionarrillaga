@@ -12,6 +12,18 @@ Every one runs offline, with no API key, and says what it doesn't prove.
 
 ---
 
+### A deployed AI application with supervised record changes
+
+**[Atezain](https://github.com/zorionarrillaga/atezain)**
+An invoice-follow-up assistant built with FastAPI, LangGraph and PostgreSQL. The model
+proposes changes; a separate policy checks permissions, holds actions for review and records
+what execution actually changed. The repository includes adversarial model evaluation and
+checks that deliberately break safeguards to verify the tests detect them.
+[Engineering case study](https://github.com/zorionarrillaga/atezain/blob/main/CASE_STUDY.md)
+· [Demo](https://atezain.onrender.com/demo).
+An engineering portfolio project; outside adoption remains unestablished. The case study
+explains the current manual workflow's limitations and why product expansion is paused.
+
 ### Evaluating an agent without leaking the answer to it
 
 **[blind-agent-eval](https://github.com/zorionarrillaga/blind-agent-eval)**
